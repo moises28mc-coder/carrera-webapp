@@ -210,6 +210,27 @@ export class ValidatorService {
     return re.test(s);
   }
 
+  public alphanumeric(input: Nullable<unknown>): boolean {
+    const s = this.toStr(input).trim();
+    if (!s) return false;
+    return /^[A-Za-z0-9]+$/.test(s);
+  }
+
+  public noSpaces(input: Nullable<unknown>): boolean {
+    const s = this.toStr(input);
+    return !/\s/.test(s);
+  }
+
+  public curp(input: Nullable<unknown>): boolean {
+    const s = this.toStr(input).trim().toUpperCase();
+    return /^[A-Z]{4}[0-9]{6}[HM][A-Z]{5}[A-Z0-9]{2}$/.test(s);
+  }
+
+  public rfc(input: Nullable<unknown>): boolean {
+    const s = this.toStr(input).trim().toUpperCase();
+    return /^([A-ZÑ&]{3,4})(\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01]))([A-Z\d]{3})$/.test(s);
+  }
+
   /* =========================================================
      6) Teléfono (útil para su registro con máscara)
      ========================================================= */

@@ -6,10 +6,17 @@ import { catchError, Observable, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface RegistroUser {
+  id_usuario: string;
   first_name: string;
   last_name: string;
   email: string;
   password: string;
+  confirm_password: string;
+  curp: string;
+  rfc: string;
+  grado_estudios: string;
+  direccion: string;
+  estado: string;
   telefono: string;
   ciudad: string;
   edad: number | null;
@@ -50,14 +57,21 @@ export class UsuariosService {
      ========================================================= */
   public esquemaUser(): RegistroUser {
     return {
+      id_usuario: '',
       first_name: '',
       last_name: '',
       email: '',
       password: '',
+      confirm_password: '',
+      curp: '',
+      rfc: '',
+      grado_estudios: '',
+      direccion: '',
+      estado: '',
       telefono: '',
       ciudad: '',
       edad: null,
-      terminos_condiciones: false
+      terminos_condiciones: false,
     };
   }
 
@@ -68,12 +82,24 @@ export class UsuariosService {
   public validarUsuario(user: RegistroUser): RegistroErrors {
     const errors: RegistroErrors = {};
 
+    if (!user.id_usuario?.trim()) {
+      errors.id_usuario = 'El ID de usuario es obligatorio.';
+    } else if (!this.validadorService.alphanumeric(user.id_usuario)) {
+      errors.id_usuario = 'El ID sólo debe contener letras y números, sin espacios ni símbolos.';
+    } else if (!this.validadorService.minLen(user.id_usuario, 8)) {
+      errors.id_usuario = 'El ID debe tener al menos 8 caracteres.';
+    }
+
     if (!user.first_name?.trim()) {
       errors.first_name = 'El nombre es obligatorio.';
+    } else if (!this.validadorService.wordsES(user.first_name, { allowHyphen: true, allowApostrophe: false })) {
+      errors.first_name = 'El nombre sólo debe contener letras y espacios.';
     }
 
     if (!user.last_name?.trim()) {
       errors.last_name = 'Los apellidos son obligatorios.';
+    } else if (!this.validadorService.wordsES(user.last_name, { allowHyphen: true, allowApostrophe: false })) {
+      errors.last_name = 'Los apellidos sólo deben contener letras y espacios.';
     }
 
     if (!user.email?.trim()) {
@@ -84,8 +110,45 @@ export class UsuariosService {
 
     if (!user.password?.trim()) {
       errors.password = 'La contraseña es obligatoria.';
-    } else if (user.password.trim().length < 6) {
-      errors.password = 'La contraseña debe tener al menos 6 caracteres.';
+    } else if (user.password.trim().length < 8) {
+      errors.password = 'La contraseña debe tener al menos 8 caracteres.';
+    } else if (!this.validadorService.noSpaces(user.password)) {
+      errors.password = 'La contraseña no puede contener espacios.';
+    }
+
+    if (!user.confirm_password?.trim()) {
+      errors.confirm_password = 'Confirma la contraseña.';
+    } else if (user.confirm_password !== user.password) {
+      errors.confirm_password = 'Las contraseñas no coinciden.';
+    }
+
+    if (!user.curp?.trim()) {
+      errors.curp = 'CURP es obligatorio.';
+    } else if (!this.validadorService.curp(user.curp)) {
+      errors.curp = 'CURP inválido (18 caracteres alfanuméricos formato oficial).';
+    }
+
+    if (!user.rfc?.trim()) {
+      errors.rfc = 'RFC es obligatorio.';
+    } else if (!this.validadorService.rfc(user.rfc)) {
+      errors.rfc = 'RFC inválido.';
+    }
+
+    const gradosValidos = ['PREPARATORIA', 'LICENCIATURA', 'MAESTRIA', 'DOCTORADO'];
+    if (!user.grado_estudios?.trim()) {
+      errors.grado_estudios = 'Seleccione grado de estudios.';
+    } else if (!gradosValidos.includes(user.grado_estudios.toUpperCase())) {
+      errors.grado_estudios = 'Grado de estudios inválido.';
+    }
+
+    if (!user.direccion?.trim()) {
+      errors.direccion = 'La dirección es obligatoria.';
+    } else if (!/^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ\s\.,#\-]+$/.test(user.direccion)) {
+      errors.direccion = 'La dirección contiene caracteres no permitidos.';
+    }
+
+    if (!user.estado?.trim()) {
+      errors.estado = 'Seleccione un estado.';
     }
 
     if (!user.telefono?.trim()) {
@@ -96,16 +159,18 @@ export class UsuariosService {
 
     if (!user.ciudad?.trim()) {
       errors.ciudad = 'La ciudad es obligatoria.';
+    } else if (!this.validadorService.wordsES(user.ciudad, { allowHyphen: true, allowApostrophe: false })) {
+      errors.ciudad = 'La ciudad sólo debe contener letras y espacios.';
     }
 
     if (user.edad === null || user.edad === undefined) {
       errors.edad = 'Seleccione una edad.';
     }
 
-    // Importante: esta validación la pide su UI
     if (!user.terminos_condiciones) {
       errors.terminos_condiciones = 'Debe aceptar los términos y condiciones.';
     }
+
     return errors;
   }
 
