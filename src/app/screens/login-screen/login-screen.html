@@ -27,32 +27,34 @@
           <!-- Correo electrónico -->
           <mat-form-field class="inputs-login" appearance="outline">
             <mat-label>Correo Electrónico</mat-label>
-            <input [(ngModel)]="username" type="email" matInput placeholder="Ingresa correo electrónico">
+            <input
+              [(ngModel)]="username"
+              name="username"
+              type="email"
+              matInput
+              placeholder="Ingresa correo electrónico"
+              (keyup.enter)="login()"
+            />
           </mat-form-field>
-          @if (errors.username) {
-            <div class="invalid-feedback">{{ errors.username }}</div>
-          }
+          <div class="invalid-feedback" *ngIf="errors.username">{{ errors.username }}</div>
 
           <!-- Contraseña -->
           <mat-form-field class="inputs-login" appearance="outline">
             <mat-label class="label">Contraseña</mat-label>
-
-             <!-- Mejor práctica: binding -->
             <input
               [(ngModel)]="password"
+              name="password"
               [type]="inputType_1"
               class="input"
               matInput
               placeholder="Ingresa contraseña"
               (keyup.enter)="login()"
-            >
+            />
             <mat-icon matSuffix class="eye-icon" (click)="showPassword()">
               {{ hide_1 ? 'visibility_off' : 'visibility' }}
             </mat-icon>
           </mat-form-field>
-          @if (errors.password) {
-            <div class="invalid-feedback">{{ errors.password }}</div>
-          }
+          <div class="invalid-feedback" *ngIf="errors.password">{{ errors.password }}</div>
 
            <!-- Recuperar contraseña -->
           <span class="label-pwd" style="cursor: pointer;" (click)="recuperarPwd()">

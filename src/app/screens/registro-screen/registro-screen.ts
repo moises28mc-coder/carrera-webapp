@@ -26,6 +26,17 @@ export class RegistroScreen implements OnInit {
 
   /* Edades */
   public edades: Array<{ value: number }> = [];
+// 
+  /* Opciones de grado de estudios */
+  public grados: string[] = ['PREPARATORIA', 'LICENCIATURA', 'MAESTRIA', 'DOCTORADO'];
+
+  /* Estados de la república */
+  public estados: string[] = [
+    'Aguascalientes','Baja California','Baja California Sur','Campeche','Chiapas','Chihuahua',
+    'Coahuila','Colima','Ciudad de México','Durango','Guanajuato','Guerrero','Hidalgo','Jalisco',
+    'México','Michoacán','Morelos','Nayarit','Nuevo León','Oaxaca','Puebla','Querétaro','Quintana Roo',
+    'San Luis Potosí','Sinaloa','Sonora','Tabasco','Tamaulipas','Tlaxcala','Veracruz','Yucatán','Zacatecas'
+  ];
 
   constructor(
     private readonly router: Router,
@@ -53,21 +64,48 @@ export class RegistroScreen implements OnInit {
   }
 
   public registrar(): void {
-    // Lógica de registro aquí
     if (this.isLoading) return;
 
-    // 1) Validación centralizada en UsuariosService
     this.errors = this.usuariosService.validarUsuario(this.user);
 
-    // 2) Sin jQuery: si hay errores, se detiene
-    if (Object.keys(this.errors).length > 0) return;
+    if (Object.keys(this.errors).length > 0) {
+      return;
+    }
 
-    // 3) Registro
     this.isLoading = true;
 
-    //TODO: Aquí se llamaría al método de registro del servicio, pasando el objeto user.
-    //TODO: Luego, se manejaría la respuesta (éxito o error) para mostrar mensajes al usuario o navegar a otra pantalla.
+    this.usuariosService.registrarUser(this.user).subscribe({
+      next: () => {
+        this.isLoading = false;
+        alert('Registro exitoso. ¡Bienvenido!');
+        this.router.navigate(['app', 'home']);
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errors.general = err?.message || 'No se pudo completar el registro.';
+      },
+    });
+  }
 
+  public soloTexto(field: 'first_name' | 'last_name' | 'ciudad' | 'direccion'): void {
+    if (!this.user[field]) return;
+    this.user[field] = this.user[field]
+      .toString()
+      .replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s\-\.\,\#]/g, '')
+      .trimStart();
+  }
+
+  public soloAlfanumerico(field: 'id_usuario' | 'curp' | 'rfc'): void {
+    if (!this.user[field]) return;
+    this.user[field] = this.user[field]
+      .toString()
+      .replace(/[^A-Za-z0-9]/g, '')
+      .toUpperCase();
+  }
+
+  public quitarEspacios(field: 'password' | 'confirm_password'): void {
+    if (!this.user[field]) return;
+    this.user[field] = this.user[field].toString().replace(/\s+/g, '');
   }
 
   public goLogin(): void {
